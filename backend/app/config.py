@@ -52,3 +52,9 @@ CORS_ORIGINS: tuple[str, ...] = (
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 )
+
+# How long yfinance may take before we give up and use the fallback.
+DOWNLOAD_TIMEOUT_SECONDS: float = 15.0
+# After a failed download, wait this long before trying the network again
+# (avoids every /simulate call paying the timeout while offline).
+FAILED_FETCH_RETRY_MINUTES: float = 15.0
