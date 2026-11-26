@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchHistoricalStats, simulate, type HistoricalStats, type SimulateResponse } from "./api";
+import { Aurora } from "./components/Aurora";
+import { Crest } from "./components/Crest";
 import { FanChart } from "./components/FanChart";
+import { Hero } from "./components/Hero";
 import { InputForm } from "./components/InputForm";
 import { SummaryCards } from "./components/SummaryCards";
 import { YearTable } from "./components/YearTable";
@@ -53,13 +56,18 @@ export default function App() {
   }, [debounced]);
 
   return (
+    <>
+    <Aurora />
     <div className="app">
       <header className="app-header">
-        <h1>SIP Monte Carlo Simulator</h1>
-        <p>
-          {form.nPaths.toLocaleString("en-IN")} simulated market paths for your monthly SIP. Assumptions default
-          to Nifty 50 history. Not investment advice.
-        </p>
+        <Crest />
+        <div>
+          <p className="brand-eyebrow">Monte Carlo · Nifty 50</p>
+          <h1 className="gilded">SIP Simulator</h1>
+          <p>
+            {form.nPaths.toLocaleString("en-IN")} simulated markets for your monthly SIP. Not investment advice.
+          </p>
+        </div>
       </header>
       <div className="layout">
         <aside>
@@ -74,6 +82,7 @@ export default function App() {
           {!result && !error && <div className="panel skeleton">Running simulation…</div>}
           {result && (
             <div className={loading ? "stale" : undefined}>
+              <Hero data={result} real={real} />
               <SummaryCards data={result} />
               <section className="panel">
                 <div className="panel-head">
@@ -108,5 +117,6 @@ export default function App() {
         returns. No taxes or fees modelled.
       </footer>
     </div>
+    </>
   );
 }

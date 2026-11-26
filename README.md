@@ -8,7 +8,7 @@ to estimates from 10 years of Nifty 50 history, and you can override them.
 
 ![Fan chart](docs/screenshot-desktop.png)
 
-*With a withdrawal phase, in today's rupees:*
+*With a withdrawal phase:*
 
 ![Withdrawal phase](docs/screenshot-withdrawal.png)
 

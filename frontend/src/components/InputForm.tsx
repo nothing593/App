@@ -41,6 +41,7 @@ function Field({ id, label, value, min, max, step, suffix, hint, badge, onChange
           max={max}
           step={step}
           value={Math.min(Math.max(value, min), max)}
+          style={{ "--fill": `${((Math.min(Math.max(value, min), max) - min) / (max - min)) * 100}%` } as React.CSSProperties}
           onChange={(e) => handle(e.target.value)}
         />
         <div className="number-wrap">

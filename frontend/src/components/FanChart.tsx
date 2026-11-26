@@ -67,6 +67,9 @@ function FanTooltip({ active, payload }: TooltipProps<number, string>) {
   );
 }
 
+const animate =
+  typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export function FanChart({ data, real }: Props) {
   const rows = buildRows(data, real);
   const goal =
@@ -83,6 +86,20 @@ export function FanChart({ data, real }: Props) {
     <div className="chart-wrap" role="img" aria-label="Fan chart of simulated corpus percentiles by year">
       <ResponsiveContainer width="100%" height={360}>
         <ComposedChart data={rows} margin={{ top: 16, right: 16, bottom: 8, left: 8 }}>
+          <defs>
+            <linearGradient id="median-gold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#9b7a2f" />
+              <stop offset="0.6" stopColor="#f5dc93" />
+              <stop offset="1" stopColor="#fff6d6" />
+            </linearGradient>
+            <filter id="median-glow" x="-10%" y="-50%" width="120%" height="200%">
+              <feGaussianBlur stdDeviation="3" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
           <CartesianGrid stroke="var(--grid)" vertical={false} />
           <XAxis
             dataKey="year"
@@ -104,10 +121,10 @@ export function FanChart({ data, real }: Props) {
             tick={{ fill: "var(--text-muted)", fontSize: 12 }}
           />
           <Tooltip content={<FanTooltip />} cursor={{ stroke: "var(--axis)", strokeWidth: 1 }} />
-          <Area type="monotone" dataKey="outer" stroke="none" fill="var(--band-outer)" fillOpacity={1} isAnimationActive={false} name="5th–95th" />
-          <Area type="monotone" dataKey="mid" stroke="none" fill="var(--band-mid)" fillOpacity={1} isAnimationActive={false} name="10th–90th" />
-          <Area type="monotone" dataKey="inner" stroke="none" fill="var(--band-inner)" fillOpacity={1} isAnimationActive={false} name="25th–75th" />
-          <Line type="monotone" dataKey="p50" stroke="var(--median)" strokeWidth={2} dot={false} isAnimationActive={false} name="Median" />
+          <Area type="monotone" dataKey="outer" stroke="none" fill="var(--band-outer)" fillOpacity={1} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" name="5th–95th" />
+          <Area type="monotone" dataKey="mid" stroke="none" fill="var(--band-mid)" fillOpacity={1} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" name="10th–90th" />
+          <Area type="monotone" dataKey="inner" stroke="none" fill="var(--band-inner)" fillOpacity={1} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" name="25th–75th" />
+          <Line type="monotone" dataKey="p50" stroke="url(#median-gold)" strokeWidth={2.5} filter="url(#median-glow)" dot={false} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" name="Median" />
           {hasWithdrawal && (
             <ReferenceLine
               x={data.accumulation_years}
