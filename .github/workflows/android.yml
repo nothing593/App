@@ -1,0 +1,45 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run build:app
+      - run: npx cap sync android
+      - name: Assemble debug APK
+        working-directory: frontend/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk SIP-Simulator.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIP-Simulator-apk
+          path: frontend/SIP-Simulator.apk
+      - name: Publish to the "latest-apk" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-apk --yes --cleanup-tag || true
+          gh release create latest-apk SIP-Simulator.apk --title "SIP Simulator (Android)" \
+            --notes "Debug-signed APK built from ${GITHUB_SHA::7}. Install by opening it on your phone and allowing installs from this source."
