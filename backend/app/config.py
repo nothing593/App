@@ -58,3 +58,8 @@ DOWNLOAD_TIMEOUT_SECONDS: float = 15.0
 # After a failed download, wait this long before trying the network again
 # (avoids every /simulate call paying the timeout while offline).
 FAILED_FETCH_RETRY_MINUTES: float = 15.0
+
+# --- Request validation limits ---------------------------------------------
+MAX_MONTHLY_SIP_INR: float = 1e8  # 10 crore a month
+MAX_MONTHLY_WITHDRAWAL_INR: float = 1e8
+MAX_GOAL_INR: float = 1e13
